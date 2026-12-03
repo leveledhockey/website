@@ -5,10 +5,7 @@ const REGISTRATIONS_SPREADSHEET_ID = process.env.GOOGLE_REGISTRATIONS_SPREADSHEE
 const SCHEDULE_SHEET               = 'Schedule';
 
 // Every session is reported the same way: spotsRemaining is "Max Participants" minus
-// the number of registrations against that session ID. The Fall 2026 Power Edge Pro
-// sessions used to be partitioned here (16 program seats / 4 drop-in seats per
-// session); the program is now closed, so they are plain drop-in sessions and their
-// unsold seats count toward the drop-in pool like any other. See api/fall-pep-config.js.
+// the number of registrations against that session ID.
 
 const DEFAULT_DROPIN_COST = 55; // CAD, used when a Schedule row leaves Cost blank
 

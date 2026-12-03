@@ -15,10 +15,7 @@ function getSessionCost(obj) {
 }
 
 // Every session enforces the same capacity rule: "Max Participants" from the Schedule
-// sheet, counted against every registration row for that session ID. The Fall 2026
-// Power Edge Pro sessions used to reserve 16 of their 20 seats for the 11-session
-// program and cap drop-ins at 4; the program is now closed, so those sessions take
-// drop-ins up to their full capacity. See api/fall-pep-config.js.
+// sheet, counted against every registration row for that session ID.
 
 function getAuth() {
   let raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
@@ -88,8 +85,7 @@ module.exports = async function handler(req, res) {
     const trimmedSessionId = String(sessionId).trim();
 
     // Count live registrations for this session to enforce capacity. Every row against
-    // this session ID occupies a seat, including the rows written by the (now closed)
-    // Fall PEP full-program purchases.
+    // this session ID occupies a seat.
     const regCount = regRows
       .slice(1)
       .filter(row => row[0] === trimmedSessionId).length;
