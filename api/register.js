@@ -1,6 +1,7 @@
 const { google } = require('googleapis');
 const Stripe = require('stripe');
 const { gstPortionCents } = require('./gst');
+const { findCoupon, applyDiscountCents } = require('./coupons');
 
 const SPREADSHEET_ID               = process.env.GOOGLE_SPREADSHEET_ID;
 const REGISTRATIONS_SPREADSHEET_ID = process.env.GOOGLE_REGISTRATIONS_SPREADSHEET_ID;
@@ -35,11 +36,11 @@ module.exports = async function handler(req, res) {
 
   const {
     sessionId, player_first, player_last, level, birth_year,
-    parent_name, phone, email, mailList,
+    association_team, competitive_level, parent_name, phone, email, mailList, couponCode,
   } = req.body || {};
 
   // Server-side validation
-  const requiredFields = { sessionId, player_first, player_last, birth_year, parent_name, phone, email };
+  const requiredFields = { sessionId, player_first, player_last, birth_year, association_team, competitive_level, parent_name, phone, email };
   if (Object.values(requiredFields).some(v => !v || !String(v).trim())) {
     return res.status(400).json({ error: 'Missing required fields.' });
   }
@@ -98,9 +99,23 @@ module.exports = async function handler(req, res) {
     // Format: "Program - MM-DD-YY at H:MM (Location)"
     const sessionLabel = `${sessionObj['Program']} - ${sessionObj['Date (MM-DD-YY)']} at ${sessionObj['Time (24H clock)']} (${sessionObj['Location']})`;
 
-    const baseAmount = Math.round(getSessionCost(sessionObj) * 100);
-    const gstAmount   = gstPortionCents(baseAmount);
-    const amount      = baseAmount + gstAmount;
+    const fullBaseAmount = Math.round(getSessionCost(sessionObj) * 100);
+
+    // Discount is always recomputed here from the sheet; the client's preview is ignored.
+    let appliedCode   = '';
+    let discountCents = 0;
+    if (couponCode && String(couponCode).trim()) {
+      const coupon = await findCoupon(sheets, couponCode, trimmedSessionId);
+      if (!coupon) {
+        return res.status(400).json({ error: 'Invalid discount code.' });
+      }
+      appliedCode   = coupon.code;
+      discountCents = applyDiscountCents(fullBaseAmount, coupon);
+    }
+
+    const baseAmount = fullBaseAmount - discountCents; // discount applies before GST
+    const gstAmount  = gstPortionCents(baseAmount);
+    const amount     = baseAmount + gstAmount;
 
     // Store all registration data in PaymentIntent metadata so the webhook can
     // write the spreadsheet row only after payment actually succeeds.
@@ -117,6 +132,8 @@ module.exports = async function handler(req, res) {
         player_last:  String(player_last).trim(),
         level:        String(level || '').trim(),
         birthYear:    String(birth_year).trim(),
+        associationTeam:  String(association_team).trim().slice(0, 500),
+        competitiveLevel: String(competitive_level).trim().slice(0, 500),
         parent_name:  String(parent_name).trim(),
         phone:        String(phone).trim(),
         email:        String(email).trim(),
@@ -124,6 +141,8 @@ module.exports = async function handler(req, res) {
         timestamp:    new Date().toISOString(),
         baseAmountCents: String(baseAmount),
         gstAmountCents:  String(gstAmount),
+        couponCode:      appliedCode,
+        discountCents:   String(discountCents),
       },
     });
 

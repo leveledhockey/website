@@ -83,6 +83,18 @@ A single flat tab containing all programs. **Header row (row 1) — must be exac
 - **Cost** — drop-in price in CAD (e.g. `55`). This is the amount actually charged through Stripe at checkout. Leave blank to fall back to the $55 default.
 - **SessionID** — format: `{PROGRAMCODE}_{MM-DD-YY}_{HH:MM}`. Program code is the program name with spaces removed (e.g. `PUCK SKILLS` → `PUCKSKILLS`, `BATTLE CAMP` → `BATTLECAMP`, `DEFENSE CAMP` → `DEFENSECAMP`). Set once, never change. Must be unique — two sessions on the same day for the same program must use different times.
 
+## Schedule Spreadsheet — `DiscountCodes` Tab
+
+Discount codes entered at checkout. Read only by the server (`api/coupons.js`); never exposed to the public. Keep the spreadsheet shared only with the service account and your team.
+
+| Column | Notes |
+|---|---|
+| **Code** | What the customer types. Case-insensitive. |
+| **SessionIDs** | Comma-separated `SessionID`s the code works for (e.g. `PEP_12-10-26_16:00,PEP_12-17-26_16:00`), or `all` for every session. Blank matches no sessions. |
+| **DiscountAmount** | Dollars off the price **before** GST (e.g. `10`). Capped so the charge never drops below Stripe's minimum. |
+
+To disable a code, delete its row. There are no expiry dates or usage limits.
+
 ## Registrations Spreadsheet — `Registrations` Tab
 
 Populated automatically by the Stripe webhook after payment is confirmed. Do not reorder columns.
@@ -94,11 +106,14 @@ Populated automatically by the Stripe webhook after payment is confirmed. Do not
 | C | Session Label | Human-readable, e.g. `PEP - 05-02-26 at 9:00 (NSWC)` |
 | D | Player First | |
 | E | Player Last | |
-| F | Level | U9 / U11 / U13 / U15 / U18 |
-| G | Parent Name | |
-| H | Phone | |
-| I | Email | |
-| J | Payment Intent ID | Stripe PI ID (e.g. `pi_3abc...`), written by webhook. Leave blank for cash/e-transfer registrations added manually. |
+| F | Age Group | U9 / U11 / U13 / U15 / U18 |
+| G | Competitive Level | House/C / B / A / AA / AAA / Other |
+| H | Association | Current team, e.g. `Burnaby Bulldogs` |
+| I | Parent Name | |
+| J | Phone | |
+| K | Email | |
+| L | Discount Code | Code used at checkout, if any. Written by webhook. |
+| M | Payment Intent ID | Stripe PI ID (e.g. `pi_3abc...`), written by webhook. Leave blank for cash/e-transfer registrations added manually. |
 
 **Note:** No row is written at form submission — the row is only inserted after Stripe confirms payment via the webhook. Any row present in this sheet is considered an approved registration.
 

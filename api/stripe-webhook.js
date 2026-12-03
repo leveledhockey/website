@@ -112,7 +112,8 @@ module.exports = async function handler(req, res) {
 
 async function handleDropIn(paymentIntent, meta, res) {
   const { sessionId, sessionLabel, sessionEndTime, player_first, player_last, level, birthYear,
-          parent_name, phone, email, mailList, timestamp } = meta;
+          associationTeam, competitiveLevel,
+          parent_name, phone, email, mailList, timestamp, couponCode } = meta;
 
   if (!sessionId) {
     console.error('stripe-webhook drop-in: missing sessionId');
@@ -123,9 +124,9 @@ async function handleDropIn(paymentIntent, meta, res) {
     const auth = await getAuth().getClient();
     const sheets = google.sheets({ version: 'v4', auth });
 
-    await sheets.spreadsheets.values.append({
+    const appendRes = await sheets.spreadsheets.values.append({
       spreadsheetId:    REGISTRATIONS_SPREADSHEET_ID,
-      range:            `${SHEET_REGISTRATIONS}!A:J`,
+      range:            `${SHEET_REGISTRATIONS}!A:M`,
       valueInputOption: 'RAW',
       insertDataOption: 'INSERT_ROWS',
       requestBody: {
@@ -135,14 +136,19 @@ async function handleDropIn(paymentIntent, meta, res) {
           sessionLabel || '',
           player_first || '',
           player_last  || '',
-          level        || '',
+          level            || '',
+          competitiveLevel || '',
+          associationTeam  || '',
           parent_name  || '',
           phone        || '',
           email,
+          couponCode   || 'N/A',
           paymentIntent.id,
         ]],
       },
     });
+    console.log('stripe-webhook: registration appended', paymentIntent.id,
+                appendRes.data.updates && appendRes.data.updates.updatedRange);
 
     if (mailList === 'true') {
       try {
