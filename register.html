@@ -426,6 +426,17 @@
     .session-spots--full { color: #e05a5a; }
     .prog-full-label { color: #e05a5a; font-weight: 700; }
 
+    .session-advanced {
+      display: block;
+      margin-top: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-3);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .session-advanced a { color: var(--accent); text-decoration: underline; }
     .session-card-details {
       font-size: 0.8rem;
       color: var(--text-muted);
@@ -1091,6 +1102,7 @@
 
   <script src="waiver.js"></script>
   <script src="gst.js"></script>
+  <script src="winter-pep.js"></script>
   <script>
     // Transparent → solid nav on scroll
     const nav = document.getElementById('nav');
@@ -1443,11 +1455,19 @@
       const container = document.getElementById('modal-session-cards');
       container.innerHTML = daySessions.map(s => {
         const full = s.spotsRemaining <= 0;
+        const isWinterPep = isWinterPepSession(s.sessionId);
         const spotsLabel = full
           ? 'Full'
-          : `${s.spotsRemaining} spot${s.spotsRemaining !== 1 ? 's' : ''} left`;
+          : isWinterPep
+            ? `${s.spotsRemaining} drop-in spot${s.spotsRemaining !== 1 ? 's' : ''} remaining`
+            : `${s.spotsRemaining} spot${s.spotsRemaining !== 1 ? 's' : ''} left`;
         const price = Number(s.Cost) > 0 ? Number(s.Cost) : 55;
+        const advancedNote = getWinterPepCohortForSession(s.sessionId)?.advanced
+          ? '<span class="session-advanced">Advanced / competitive players only. Players who do not meet the recommended skill level should <a href="mailto:info@leveledhockey.com">contact us</a> before registering.</span>'
+          : '';
         const spotsSpan = `<span class="session-spots${full ? ' session-spots--full' : ''}">${spotsLabel}</span>`;
+        // Winter PEP's longer "N drop-in spots remaining" text crowds the top row next
+        // to the badge, so it gets its own row below the age group instead.
         return `
           <div class="session-card${full ? ' session-card--full' : ''}"
                data-session-id="${s.sessionId}"
@@ -1458,13 +1478,15 @@
                ${full ? '' : 'role="radio" tabindex="0"'}>
             <div class="session-card-top">
               <span class="program-badge">${s['Program']}${full ? ' <span class="prog-full-label">(FULL)</span>' : ''}</span>
-              ${spotsSpan}
+              ${isWinterPep ? '' : spotsSpan}
             </div>
             <div class="session-card-details">
               <span>${formatTimeRange(s['Time'], s.EndTime)}</span>
               <span>${s['Location']}</span>
               <span>${s['Age Group']}</span>
+              ${isWinterPep ? spotsSpan : ''}
             </div>
+            ${advancedNote}
           </div>
         `;
       }).join('');
@@ -1530,6 +1552,7 @@
     }
 
     function updateAmountLine(fullPrice) {
+      const isWinterPep = isWinterPepSession(document.getElementById('modal-session-id').value);
       currentPrice = fullPrice;
       const price    = discountedPrice(fullPrice);
       const priceStr = price.toFixed(2);
@@ -1537,8 +1560,9 @@
       const total    = addGst(price);
       const discNote = appliedCoupon ? ` (after $${appliedCoupon.discountDollars.toFixed(2)} discount)` : '';
       const totalStr = `$${priceStr}${discNote} + $${gst.toFixed(2)} GST = $${total.toFixed(2)} CAD`;
-      document.getElementById('amount-line').innerHTML =
-        `Amount: <strong style="color: var(--text);">${totalStr}</strong> processed securely by Stripe.`;
+      document.getElementById('amount-line').innerHTML = isWinterPep
+        ? `Amount: <strong style="color: var(--text);">${totalStr}</strong>. Winter PEP sessions are $${fullPrice.toFixed(2)}/session + GST - processed securely by Stripe.`
+        : `Amount: <strong style="color: var(--text);">${totalStr}</strong> processed securely by Stripe.`;
       document.getElementById('submit-amount-line').innerHTML =
         `You will be charged <strong style="color: var(--text);">$${total.toFixed(2)} CAD</strong> (includes GST) upon submitting this form.`;
     }
@@ -1757,10 +1781,11 @@
     });
 
     // Keep the express-checkout preview total in sync with the selected session's price.
-    updateExpressCheckoutTotal = (price) => {
+    updateExpressCheckoutTotal = price => {
+      const isWinterPep = isWinterPepSession(document.getElementById('modal-session-id').value);
       paymentRequest.update({
         total: {
-          label:  'Leveled Hockey Session',
+          label:  isWinterPep ? 'Winter PEP Drop-In Session' : 'Leveled Hockey Session',
           amount: Math.round(addGst(discountedPrice(price)) * 100),
         },
       });

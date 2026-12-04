@@ -2,6 +2,11 @@ const { google } = require('googleapis');
 const Stripe = require('stripe');
 const { gstPortionCents } = require('./gst');
 const { findCoupon, applyDiscountCents } = require('./coupons');
+const {
+  WINTER_PEP_DROPIN_CAP,
+  WINTER_PEP_SESSION_IDS,
+  isWinterPepProgramLabel,
+} = require('./winter-pep-config');
 
 const SPREADSHEET_ID               = process.env.GOOGLE_SPREADSHEET_ID;
 const REGISTRATIONS_SPREADSHEET_ID = process.env.GOOGLE_REGISTRATIONS_SPREADSHEET_ID;
@@ -15,8 +20,14 @@ function getSessionCost(obj) {
   return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_DROPIN_COST;
 }
 
-// Every session enforces the same capacity rule: "Max Participants" from the Schedule
-// sheet, counted against every registration row for that session ID.
+// Winter 2027 Power Edge Pro sessions (Wednesday and Thursday cohorts, see
+// winter-pep-config.js) run a hard capacity partition: only 4 of each session's 18 seats
+// are ever sold as drop-in — the other 14 are reserved for the 10-session program and
+// never spill over, even if the program under-sells. A program registration is told apart
+// from a drop-in registration by the sessionLabel text already written to column C of the
+// Registrations sheet. When full-program registration closes, bump WINTER_PEP_DROPIN_CAP
+// up (e.g. to 18) to open the unsold program seats to drop-in. Every other session simply
+// enforces "Max Participants" from the Schedule sheet.
 
 function getAuth() {
   let raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
@@ -85,13 +96,20 @@ module.exports = async function handler(req, res) {
     const maxParticipants  = parseInt(sessionObj['Max Participants'], 10);
     const trimmedSessionId = String(sessionId).trim();
 
-    // Count live registrations for this session to enforce capacity. Every row against
-    // this session ID occupies a seat.
+    const isWinterPepDropin = WINTER_PEP_SESSION_IDS.has(trimmedSessionId);
+
+    // Count live registrations for this session to enforce capacity. Winter PEP sessions
+    // run a hard partition, so only drop-in-labeled rows count against the drop-in cap —
+    // program registrations are tracked separately and never eat into this pool.
     const regCount = regRows
       .slice(1)
-      .filter(row => row[0] === trimmedSessionId).length;
+      .filter(row => {
+        if (row[0] !== trimmedSessionId) return false;
+        return isWinterPepDropin ? !isWinterPepProgramLabel(row[1]) : true;
+      }).length;
 
-    if (regCount >= maxParticipants) {
+    const capacity = isWinterPepDropin ? WINTER_PEP_DROPIN_CAP : maxParticipants;
+    if (regCount >= capacity) {
       return res.status(409).json({ error: 'Sorry, this session is now full.' });
     }
 

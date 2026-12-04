@@ -1,11 +1,23 @@
 const { google } = require('googleapis');
+const {
+  WINTER_PEP_PROGRAM_CAP,
+  WINTER_PEP_DROPIN_CAP,
+  WINTER_PEP_SESSION_IDS,
+  isWinterPepSession,
+  getWinterPepCohortForSession,
+  isWinterPepProgramLabel,
+} = require('./winter-pep-config');
 
 const SPREADSHEET_ID               = process.env.GOOGLE_SPREADSHEET_ID;
 const REGISTRATIONS_SPREADSHEET_ID = process.env.GOOGLE_REGISTRATIONS_SPREADSHEET_ID;
 const SCHEDULE_SHEET               = 'Schedule';
 
-// Every session is reported the same way: spotsRemaining is "Max Participants" minus
-// the number of registrations against that session ID.
+// Winter 2027 Power Edge Pro — hard capacity partition, no sheet changes: a program
+// registration is told apart from a drop-in registration by the sessionLabel text each
+// write already stores (col C). For those sessions spotsRemaining is the drop-in pool
+// only (WINTER_PEP_DROPIN_CAP minus drop-in registrations), and the response also carries
+// the cohort's remaining full-program seats. Every other session reports "Max
+// Participants" minus the number of registrations against that session ID.
 
 const DEFAULT_DROPIN_COST = 55; // CAD, used when a Schedule row leaves Cost blank
 
@@ -47,14 +59,31 @@ module.exports = async function handler(req, res) {
     ]);
 
     // Build a map of sessionId → registration count. Every row present is approved.
-    // A full-program purchase wrote one row per session of its cohort, so each of those
-    // rows correctly occupies a seat in the session it names.
     const regRows = (regData.data.values || []).slice(1);
     const regCountMap = {};
+    const winterPepDropinCountMap = {};
+    const winterPepProgramCountByPackage = {};
     regRows.forEach(row => {
       const sessionId = row[0] || '';
+      const label     = row[1] || '';
       if (!sessionId) return;
+
       regCountMap[sessionId] = (regCountMap[sessionId] || 0) + 1;
+
+      if (WINTER_PEP_SESSION_IDS.has(sessionId)) {
+        if (isWinterPepProgramLabel(label)) {
+          // One full-program purchase writes an identical row to all 10 sessions of its
+          // cohort — count it once, off that cohort's canonical session, to avoid a
+          // 10x overcount.
+          const cohort = getWinterPepCohortForSession(sessionId);
+          if (cohort && sessionId === cohort.canonicalSessionId) {
+            winterPepProgramCountByPackage[cohort.packageId] =
+              (winterPepProgramCountByPackage[cohort.packageId] || 0) + 1;
+          }
+        } else {
+          winterPepDropinCountMap[sessionId] = (winterPepDropinCountMap[sessionId] || 0) + 1;
+        }
+      }
     });
 
     const scheduleRows = scheduleData.data.values || [];
@@ -74,7 +103,11 @@ module.exports = async function handler(req, res) {
 
       const maxParticipants = parseInt(obj['Max Participants'], 10) || 0;
       const registered      = regCountMap[obj['SessionID']] || 0;
-      const spotsRemaining  = Math.max(0, maxParticipants - registered);
+      const isWinterPep     = isWinterPepSession(obj['SessionID']);
+      const winterPepCohort = isWinterPep ? getWinterPepCohortForSession(obj['SessionID']) : null;
+      const spotsRemaining  = isWinterPep
+        ? Math.max(0, WINTER_PEP_DROPIN_CAP - (winterPepDropinCountMap[obj['SessionID']] || 0))
+        : Math.max(0, maxParticipants - registered);
 
       const sessionResult = {
         sessionId:          obj['SessionID'],
@@ -88,6 +121,14 @@ module.exports = async function handler(req, res) {
         Cost:               getSessionCost(obj),
         spotsRemaining,
       };
+
+      if (isWinterPep && winterPepCohort) {
+        sessionResult.winterPepPackageId = winterPepCohort.packageId;
+        sessionResult.winterPepProgramSpotsRemaining = Math.max(
+          0,
+          WINTER_PEP_PROGRAM_CAP - (winterPepProgramCountByPackage[winterPepCohort.packageId] || 0),
+        );
+      }
 
       result.push(sessionResult);
     });

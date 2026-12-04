@@ -95,6 +95,10 @@ Discount codes entered at checkout. Read only by the server (`api/coupons.js`); 
 
 To disable a code, delete its row. There are no expiry dates or usage limits.
 
+## Winter 2027 Power Edge Pro (full-program package)
+
+Wednesday (advanced, `winter-pep-2027`) and Thursday (`winter-pep-2027-thu`) cohorts, 10 sessions each, $630 + GST for the package. Each session has 18 seats: 14 reserved for full-program registrants, 4 sold as drop-ins (also shown on `register.html`). Session IDs/dates are hard-coded in both `winter-pep.js` (client) and `api/winter-pep-config.js` (server) and must match the `SessionID` column of the Schedule sheet. A package purchase writes one Registrations row per session; rows are told apart from drop-ins by the `Winter 2027 Power Edge Pro` prefix in the Session Label column, so do not change that label once registrations exist. A discount code applies to a full-program purchase if its `SessionIDs` include `all`, `WEDNESDAY_PEP` (Wednesday program) or `THURSDAY_PEP` (Thursday program) exactly; the discount comes off the $630 pre-tax price. After the program closes, raise `WINTER_PEP_DROPIN_CAP` in `api/winter-pep-config.js` to open unsold seats to drop-ins.
+
 ## Registrations Spreadsheet — `Registrations` Tab
 
 Populated automatically by the Stripe webhook after payment is confirmed. Do not reorder columns.

@@ -1,5 +1,6 @@
 const { getSheets, findCoupon, applyDiscountCents } = require('./coupons');
 const { gstPortionCents } = require('./gst');
+const { WINTER_PEP_AMOUNT, getWinterPepCohortByPackageId } = require('./winter-pep-config');
 
 const SPREADSHEET_ID  = process.env.GOOGLE_SPREADSHEET_ID;
 const DEFAULT_DROPIN_COST = 55;
@@ -11,7 +12,22 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { code, sessionId } = req.body || {};
+  const { code, packageId } = req.body || {};
+  let { sessionId } = req.body || {};
+
+  // A Winter PEP full-program purchase has no single session: the code is checked against
+  // the cohort's couponKey (WEDNESDAY_PEP / THURSDAY_PEP) and priced at the package rate.
+  let packageBaseCents = null;
+  let couponTarget     = null;
+  if (packageId) {
+    const cohort = getWinterPepCohortByPackageId(String(packageId).trim());
+    if (!cohort) {
+      return res.status(400).json({ valid: false, error: 'Invalid package selection.' });
+    }
+    sessionId        = cohort.canonicalSessionId; // only used to satisfy the session lookup below
+    couponTarget     = cohort.couponKey;
+    packageBaseCents = WINTER_PEP_AMOUNT;
+  }
   if (!code || !sessionId || !String(code).trim() || !String(sessionId).trim()) {
     return res.status(400).json({ valid: false, error: 'Enter a discount code.' });
   }
@@ -31,9 +47,9 @@ module.exports = async function handler(req, res) {
     }
     const rawCost = parseFloat(sessionRow[headers.indexOf('Cost')]);
     const cost    = Number.isFinite(rawCost) && rawCost > 0 ? rawCost : DEFAULT_DROPIN_COST;
-    const baseCents = Math.round(cost * 100);
+    const baseCents = packageBaseCents !== null ? packageBaseCents : Math.round(cost * 100);
 
-    const coupon = await findCoupon(sheets, code, sessionId);
+    const coupon = await findCoupon(sheets, code, couponTarget || sessionId);
     if (!coupon) {
       // Slow down guessing; same message for unknown and not-applicable codes.
       await new Promise(r => setTimeout(r, 500));
