@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://js.stripe.com/v3/"></script>
   <style>
-    /* ---- Fall PEP program landing section ---- */
+    /* ---- Winter PEP program landing section ---- */
     .fpep-panel {
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
@@ -120,6 +120,49 @@
     }
     .fpep-cta { width: 100%; justify-content: center; }
 
+    /* ---- Advanced-program callouts ---- */
+    .fpep-advanced-notice {
+      margin-top: 1.5rem;
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--accent);
+      border-left-width: 4px;
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+    .fpep-advanced-notice a { color: var(--accent); text-decoration: underline; }
+    .fpep-advanced-title {
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .fpep-advanced-inline {
+      margin-top: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-3);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    .fpep-daychoice-badge {
+      align-self: flex-start;
+      font-family: var(--font-display);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 0.1rem 0.55rem;
+    }
+
     .fpep-dropin-strip {
       margin-top: clamp(2rem, 4vw, 2.75rem);
       display: flex;
@@ -140,7 +183,7 @@
       max-width: 48ch;
     }
 
-    /* ---- Fall PEP registration modals ---- */
+    /* ---- Winter PEP registration modals ---- */
     .fpep-modal-overlay {
       position: fixed;
       inset: 0;
@@ -535,50 +578,52 @@
     </div>
   </div>
 
-  <!-- ===================== FALL PEP PROGRAM ===================== -->
-  <section class="section" id="fall-pep">
+  <!-- ===================== WINTER PEP PROGRAM ===================== -->
+  <section class="section" id="winter-pep">
     <div class="container">
       <div class="fpep-panel">
         <div>
-          <p class="section-eyebrow">Fall 2026</p>
-          <h2 class="section-title">Fall Power Edge Pro Program</h2>
-          <p class="fpep-subtitle">11-Week Development Program</p>
+          <p class="section-eyebrow">Winter 2027</p>
+          <h2 class="section-title">Winter Power Edge Pro Program</h2>
+          <p class="fpep-subtitle">10-Week Development Program</p>
           <ul class="fpep-meta-list">
             <li>Wednesdays &amp; Thursdays &middot; 4:00&ndash;4:50 PM</li>
             <li>Scotia Barn &middot; Burnaby</li>
-            <li>Oct. 7 - Dec. 17</li>
-            <li>Wednesdays: U15&ndash;U18 <span style="opacity:0.75">(U13 may <a href="mailto:info@leveledhockey.com" style="color:inherit">email</a> to apply)</span></li>
-            <li>Thursdays: U11&ndash;U13 <span style="opacity:0.75">(U9 may <a href="mailto:info@leveledhockey.com" style="color:inherit">email</a> to apply)</span></li>
+            <li>Jan. 6 - Mar. 11</li>
+            <li>Wednesdays: U13&ndash;U18 &middot; <strong>Advanced / Competitive</strong></li>
+            <li>Thursdays: U9&ndash;U11</li>
           </ul>
-          <p class="fpep-dropin-note" id="fpep-dropin-note">Drop In: <strong>$65</strong> per session + GST</p>
+          <div class="fpep-advanced-notice">
+            <p class="fpep-advanced-title">Wednesday Program: Advanced Players Only</p>
+            <p>The Wednesday program is intended for advanced, competitive hockey players. Participants should demonstrate strong skating fundamentals, puck control, and the ability to execute drills at a high pace. Please register for the skill group that fits your player. Players who do not meet the recommended skill level should <a href="mailto:info@leveledhockey.com">contact us</a> before registering.</p>
+          </div>
+          <p class="fpep-dropin-note" id="fpep-dropin-note">Drop In: <strong>$70</strong> per session + GST</p>
         </div>
 
         <div class="fpep-card">
-          <p class="fpep-card-eyebrow">11 Sessions</p>
-          <p class="fpep-card-price">$599.99 <span>CAD + GST</span></p>
-          <p class="fpep-card-savings" id="fpep-card-savings">Save $115 vs. Drop-In</p>
+          <p class="fpep-card-eyebrow">10 Sessions</p>
+          <p class="fpep-card-price">$630 <span>CAD + GST</span></p>
+          <p class="fpep-card-savings" id="fpep-card-savings">Save $70 vs. Drop-In</p>
           <ul class="fpep-feature-list">
             <li>Reserved weekly spot</li>
             <li>Consistent weekly development</li>
             <li>Best available session rate</li>
+            <li>Choose Wednesdays or Thursdays</li>
           </ul>
-          <!-- The 11-session package is sold out — see FALL_PEP_PROGRAM.programClosed in
-               fall-pep.js. Individual sessions are still bookable as drop-ins below. -->
-          <button type="button" class="btn btn-primary fpep-cta" id="fpep-register-btn" disabled>Sold Out</button>
+          <button type="button" class="btn btn-primary fpep-cta" id="fpep-register-btn">Register for Winter Program</button>
         </div>
       </div>
 
       <div class="fpep-dropin-strip">
         <div>
-          <p class="fpep-dropin-strip-title">DROP IN REGISTRATION STILL OPEN</p>
-          <p class="fpep-dropin-strip-desc" id="fpep-dropin-strip-desc">Limited drop-in spaces will be available for $65/session + GST, subject to availability.</p>
+          <p class="fpep-dropin-strip-title">Can&rsquo;t commit to the full program?</p>
+          <p class="fpep-dropin-strip-desc" id="fpep-dropin-strip-desc">Limited drop-in spaces will be available for $70/session + GST, subject to availability.</p>
         </div>
         <button type="button" class="btn btn-outline" id="fpep-dropin-btn">Drop-In Registration</button>
       </div>
     </div>
   </section>
 
-  <!-- ===================== PROGRAMS OVERVIEW ===================== -->
   <section class="section" id="programs">
     <div class="container">
       <div class="section-header">
@@ -819,17 +864,17 @@
     </div>
   </div>
 
-  <!-- ===================== FALL PEP PROGRAM REGISTRATION MODAL ===================== -->
+  <!-- ===================== WINTER PEP PROGRAM REGISTRATION MODAL ===================== -->
   <div class="fpep-modal-overlay" id="fpep-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="fpep-title">
     <div class="fpep-modal-panel">
       <div class="mob-sheet-handle" aria-hidden="true"></div>
       <button class="fpep-modal-close" id="fpep-modal-close" aria-label="Close">&times;</button>
 
       <p class="fpep-eyebrow">Register</p>
-      <h2 class="fpep-title" id="fpep-title">Fall 2026 Power Edge Pro &mdash; 11-Session Program</h2>
+      <h2 class="fpep-title" id="fpep-title">Winter 2027 Power Edge Pro &mdash; 10-Session Program</h2>
 
       <div id="fpep-day-select">
-        <p class="fpep-daychoice-desc">Wednesday and Thursday classes run the same 11-week schedule at the same price &mdash; choose whichever day matches your player's age group.</p>
+        <p class="fpep-daychoice-desc">Wednesday and Thursday classes run the same 10-week schedule at the same price &mdash; choose whichever day matches your player's age group and skill level. The Wednesday program is for advanced, competitive players only.</p>
         <div class="fpep-daychoice-grid" id="fpep-daychoice-grid"></div>
       </div>
 
@@ -837,12 +882,13 @@
         <button type="button" class="fpep-change-day" id="fpep-change-day">&larr; Choose a different day</button>
         <div class="fpep-pkg-summary">
           <div>
-            <div class="fpep-pkg-name" id="fpep-pkg-name">Fall PEP Program</div>
-            <div class="fpep-pkg-meta" id="fpep-pkg-meta">Wednesdays &middot; 4:00&ndash;4:50 PM &middot; Oct 7 &ndash; Dec 16 &middot; 11 sessions &middot; U15&ndash;U18<br>Scotia Barn Burnaby</div>
-            <p class="fpep-pkg-agenote" id="fpep-pkg-agenote">U13 players may email to apply</p>
+            <div class="fpep-pkg-name" id="fpep-pkg-name">Winter PEP Program</div>
+            <div class="fpep-pkg-meta" id="fpep-pkg-meta">Wednesdays &middot; 4:00&ndash;4:50 PM &middot; Jan 6 &ndash; Mar 10 &middot; 10 sessions &middot; U13&ndash;U18<br>Scotia Barn Burnaby</div>
+            <p class="fpep-pkg-agenote" id="fpep-pkg-agenote"></p>
+            <p class="fpep-advanced-inline" id="fpep-pkg-advanced" style="display:none"></p>
             <p id="fpep-program-spots" class="fpep-program-spots">Checking availability&hellip;</p>
           </div>
-          <div class="fpep-pkg-price">$599.99 <span id="fpep-pkg-savings" style="font-size:0.75rem;color:var(--text-muted);font-family:var(--font-body);font-weight:400">CAD + GST &middot; save $115</span></div>
+          <div class="fpep-pkg-price">$630 <span id="fpep-pkg-savings" style="font-size:0.75rem;color:var(--text-muted);font-family:var(--font-body);font-weight:400">CAD + GST &middot; save $70</span></div>
         </div>
 
       <form id="fpep-form" novalidate>
@@ -868,6 +914,22 @@
                 <option value="U15">U15</option>
                 <option value="U18">U18</option>
               </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="fpep-competitive-level">Current Competitive Level <span class="required">*</span></label>
+              <select class="form-select" id="fpep-competitive-level" name="competitive_level" required>
+                <option value="">Select competitive level</option>
+                <option value="House/C">House/C</option>
+                <option value="B">B</option>
+                <option value="A">A</option>
+                <option value="AA">AA</option>
+                <option value="AAA">AAA</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="fpep-association-team">Current Team <span class="required">*</span></label>
+              <input class="form-input" type="text" id="fpep-association-team" name="association_team" placeholder="e.g. Burnaby Bulldogs" required>
             </div>
             <div class="form-group full">
               <label class="form-label" for="fpep-birth-year">Birth Year <span class="required">*</span></label>
@@ -906,7 +968,7 @@
             <div id="fpep-card-errors" style="color:#e05a5a;font-size:0.8rem;margin-top:0.3rem;display:none;"></div>
           </div>
           <p id="fpep-program-amount-line" style="font-size:0.78rem;color:var(--text-muted);margin-top:0.65rem;line-height:1.5;">
-            Amount: <strong style="color:var(--text)">$599.99 + $30.00 GST = $629.99 CAD</strong> for all 11 sessions (save $115 vs. the $65 drop-in rate) - processed securely by Stripe.
+            Amount: <strong style="color:var(--text)">$630.00 + $31.50 GST = $661.50 CAD</strong> for all 10 sessions (save $70 vs. the $70 drop-in rate) - processed securely by Stripe.
           </p>
         </div>
 
@@ -923,13 +985,26 @@
           </label>
         </div>
 
+        <div class="fpep-form-section">
+          <p class="fpep-section-label">Discount Code</p>
+          <div class="form-group full">
+            <div style="display:flex; gap:0.5rem;">
+              <input type="text" id="fpep-coupon-input" class="form-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter code (optional)">
+              <button type="button" class="btn btn-outline" id="fpep-coupon-apply-btn" style="white-space:nowrap;">Apply</button>
+            </div>
+            <div id="fpep-coupon-msg" style="font-size: 0.8rem; margin-top: 0.3rem; display: none;"></div>
+          </div>
+        </div>
+
+        <p id="fpep-submit-amount-line" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.5;"></p>
+
         <div class="fpep-submit-row">
-          <button type="submit" class="btn btn-primary" id="fpep-submit" disabled>Register for Fall Program</button>
+          <button type="submit" class="btn btn-primary" id="fpep-submit" disabled>Register for Winter Program</button>
         </div>
       </form>
 
       <div class="fpep-success" id="fpep-success">
-        <strong>Registration received!</strong> Your payment has been processed and your spot in all 11 sessions is confirmed.<br><br>
+        <strong>Registration received!</strong> Your payment has been processed and your spot in all 10 sessions is confirmed.<br><br>
         <div id="fpep-success-summary"></div>
         <br>
         Check your email for confirmation details. Questions? <a href="mailto:info@leveledhockey.com" style="color:var(--accent)">info@leveledhockey.com</a>
@@ -938,14 +1013,14 @@
     </div>
   </div>
 
-  <!-- ===================== FALL PEP DROP-IN REGISTRATION MODAL ===================== -->
+  <!-- ===================== WINTER PEP DROP-IN REGISTRATION MODAL ===================== -->
   <div class="fpep-modal-overlay" id="fpep-dropin-overlay" role="dialog" aria-modal="true" aria-labelledby="fpep-dropin-title">
     <div class="fpep-modal-panel">
       <div class="mob-sheet-handle" aria-hidden="true"></div>
       <button class="fpep-modal-close" id="fpep-dropin-close" aria-label="Close">&times;</button>
 
       <p class="fpep-eyebrow">Register</p>
-      <h2 class="fpep-title" id="fpep-dropin-title">Fall 2026 PEP Drop-In</h2>
+      <h2 class="fpep-title" id="fpep-dropin-title">Winter 2027 PEP Drop-In</h2>
 
       <form id="fpep-dropin-form" novalidate>
         <div class="fpep-form-section">
@@ -954,6 +1029,7 @@
             <label class="form-label" for="fpep-dropin-session">Session Date <span class="required">*</span></label>
             <select class="form-select" id="fpep-dropin-session" name="session" required></select>
             <p id="fpep-dropin-session-spots" class="fpep-dropin-session-spots"></p>
+            <p id="fpep-dropin-advanced" class="fpep-advanced-inline" style="display:none"></p>
           </div>
         </div>
 
@@ -979,6 +1055,22 @@
                 <option value="U15">U15</option>
                 <option value="U18">U18</option>
               </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="fpep-dropin-competitive-level">Current Competitive Level <span class="required">*</span></label>
+              <select class="form-select" id="fpep-dropin-competitive-level" name="competitive_level" required>
+                <option value="">Select competitive level</option>
+                <option value="House/C">House/C</option>
+                <option value="B">B</option>
+                <option value="A">A</option>
+                <option value="AA">AA</option>
+                <option value="AAA">AAA</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="fpep-dropin-association-team">Current Team <span class="required">*</span></label>
+              <input class="form-input" type="text" id="fpep-dropin-association-team" name="association_team" placeholder="e.g. Burnaby Bulldogs" required>
             </div>
             <div class="form-group full">
               <label class="form-label" for="fpep-dropin-birth-year">Birth Year <span class="required">*</span></label>
@@ -1017,7 +1109,7 @@
             <div id="fpep-dropin-card-errors" style="color:#e05a5a;font-size:0.8rem;margin-top:0.3rem;display:none;"></div>
           </div>
           <p id="fpep-dropin-amount-line" style="font-size:0.78rem;color:var(--text-muted);margin-top:0.65rem;line-height:1.5;">
-            Amount: <strong style="color:var(--text)">$65.00 + $3.25 GST = $68.25 CAD</strong>, processed securely by Stripe.
+            Amount: <strong style="color:var(--text)">$70.00 + $3.50 GST = $73.50 CAD</strong>, processed securely by Stripe.
           </p>
         </div>
 
@@ -1033,6 +1125,19 @@
             <span class="fpep-consent-label">Add me to the Leveled Hockey mailing list for updates on new sessions and programs.</span>
           </label>
         </div>
+
+        <div class="fpep-form-section">
+          <p class="fpep-section-label">Discount Code</p>
+          <div class="form-group full">
+            <div style="display:flex; gap:0.5rem;">
+              <input type="text" id="fpep-dropin-coupon-input" class="form-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter code (optional)">
+              <button type="button" class="btn btn-outline" id="fpep-dropin-coupon-apply-btn" style="white-space:nowrap;">Apply</button>
+            </div>
+            <div id="fpep-dropin-coupon-msg" style="font-size: 0.8rem; margin-top: 0.3rem; display: none;"></div>
+          </div>
+        </div>
+
+        <p id="fpep-dropin-submit-amount-line" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.5;"></p>
 
         <div class="fpep-submit-row">
           <button type="submit" class="btn btn-primary" id="fpep-dropin-submit" disabled>Submit Registration</button>
@@ -1050,7 +1155,7 @@
 
   <script src="waiver.js"></script>
   <script src="gst.js"></script>
-  <script src="fall-pep.js"></script>
+  <script src="winter-pep.js"></script>
   <script>
     // Transparent → solid nav on scroll
     const nav = document.getElementById('nav');
@@ -1112,28 +1217,62 @@
       });
     });
 
-    // ---- Fall PEP program ----
-    let fallPepSpotsData   = {};        // { [sessionId]: spotsRemaining }
-    let fallPepSpotsStatus = 'loading'; // 'loading' | 'done' | 'error'
-    let fallPepSelectedCohort = null;   // the cohort chosen on the day-select step
+    // ---- Winter PEP program ----
+    let winterPepSpotsData   = {};        // { [sessionId]: drop-in spotsRemaining }
+    let winterPepSpotsStatus = 'loading'; // 'loading' | 'done' | 'error'
+    let winterPepProgramSpotsByPackage = {}; // { [packageId]: full-program spotsRemaining }
+    let winterPepSelectedCohort = null;   // the cohort chosen on the day-select step
+    let winterPepProgramFull = false;     // whether winterPepSelectedCohort is sold out
 
-    // Fall PEP drop-in price, read from the Schedule sheet's Cost column (defaults to
+    // Winter PEP drop-in price, read from the Schedule sheet's Cost column (defaults to
     // $55 server-side if left blank). Starts at the static markup's placeholder value
     // and is corrected once /api/schedule resolves.
-    let fallPepDropinPrice = 65;
+    let winterPepDropinPrice = 70;
     // Set once the Stripe payment-request button for the drop-in is created; lets
-    // applyFallPepDropinPrice() keep its preview total in sync with the sheet price.
+    // applyWinterPepDropinPrice() keep its preview total in sync with the sheet price.
     let updateFpepDropinExpressTotal = null;
 
-    function applyFallPepDropinPrice(price) {
-      fallPepDropinPrice = price;
-      const priceStr = price.toFixed(2);
-      const savings   = Math.max(0, Math.round(price * FALL_PEP_PROGRAM.sessionsCount - FALL_PEP_PROGRAM.programRate));
+    // Coupon previews. The server recomputes the discount at payment time; these only
+    // drive the displayed totals. { code, key, discountDollars } or null, where key is the
+    // packageId (program) or sessionId (drop-in) the code was validated against.
+    const winterPepCoupons = { program: null, dropin: null };
+    let updateFpepProgramExpressTotal = null;
 
-      const programGst   = gstPortion(FALL_PEP_PROGRAM.programRate);
-      const programTotal = addGst(FALL_PEP_PROGRAM.programRate);
-      const dropinGst     = gstPortion(price);
-      const dropinTotal   = addGst(price);
+    function winterPepDiscounted(price, coupon) {
+      return coupon ? Math.max(0, price - coupon.discountDollars) : price;
+    }
+
+    function refreshWinterPepAmounts() {
+      const price     = winterPepDropinPrice;
+      const priceStr  = price.toFixed(2);
+      const rate      = WINTER_PEP_PROGRAM.programRate;
+      const savings   = Math.max(0, Math.round(price * WINTER_PEP_PROGRAM.sessionsCount - rate));
+
+      const progCoupon = winterPepCoupons.program;
+      const progBase   = winterPepDiscounted(rate, progCoupon);
+      const progNote   = progCoupon ? ` (after $${progCoupon.discountDollars.toFixed(2)} discount)` : '';
+      document.getElementById('fpep-program-amount-line').innerHTML =
+        `Amount: <strong style="color:var(--text)">$${progBase.toFixed(2)}${progNote} + $${gstPortion(progBase).toFixed(2)} GST = $${addGst(progBase).toFixed(2)} CAD</strong> for all ${WINTER_PEP_PROGRAM.sessionsCount} sessions (save $${savings} vs. the $${priceStr} drop-in rate) - processed securely by Stripe.`;
+
+      const dropCoupon = winterPepCoupons.dropin;
+      const dropBase   = winterPepDiscounted(price, dropCoupon);
+      const dropNote   = dropCoupon ? ` (after $${dropCoupon.discountDollars.toFixed(2)} discount)` : '';
+      document.getElementById('fpep-dropin-amount-line').innerHTML =
+        `Amount: <strong style="color:var(--text)">$${dropBase.toFixed(2)}${dropNote} + $${gstPortion(dropBase).toFixed(2)} GST = $${addGst(dropBase).toFixed(2)} CAD</strong>, processed securely by Stripe.`;
+
+      const chargeLine = total =>
+        `You will be charged <strong style="color:var(--text)">$${total.toFixed(2)} CAD</strong> (includes GST) upon submitting this form.`;
+      document.getElementById('fpep-submit-amount-line').innerHTML = chargeLine(addGst(progBase));
+      document.getElementById('fpep-dropin-submit-amount-line').innerHTML = chargeLine(addGst(dropBase));
+
+      if (updateFpepProgramExpressTotal) updateFpepProgramExpressTotal(progBase);
+      if (updateFpepDropinExpressTotal) updateFpepDropinExpressTotal(dropBase);
+    }
+
+    function applyWinterPepDropinPrice(price) {
+      winterPepDropinPrice = price;
+      const priceStr = price.toFixed(2);
+      const savings   = Math.max(0, Math.round(price * WINTER_PEP_PROGRAM.sessionsCount - WINTER_PEP_PROGRAM.programRate));
 
       document.getElementById('fpep-dropin-note').innerHTML =
         `Drop In: <strong>$${priceStr}</strong> per session + GST`;
@@ -1141,41 +1280,109 @@
         `Limited drop-in spaces will be available for $${priceStr}/session + GST, subject to availability.`;
       document.getElementById('fpep-card-savings').textContent = `Save $${savings} vs. Drop-In`;
       document.getElementById('fpep-pkg-savings').innerHTML = `CAD + GST &middot; save $${savings}`;
-      document.getElementById('fpep-program-amount-line').innerHTML =
-        `Amount: <strong style="color:var(--text)">$${FALL_PEP_PROGRAM.programRate.toFixed(2)} + $${programGst.toFixed(2)} GST = $${programTotal.toFixed(2)} CAD</strong> for all ${FALL_PEP_PROGRAM.sessionsCount} sessions (save $${savings} vs. the $${priceStr} drop-in rate) - processed securely by Stripe.`;
-      document.getElementById('fpep-dropin-amount-line').innerHTML =
-        `Amount: <strong style="color:var(--text)">$${priceStr} + $${dropinGst.toFixed(2)} GST = $${dropinTotal.toFixed(2)} CAD</strong>, processed securely by Stripe.`;
-
-      if (updateFpepDropinExpressTotal) updateFpepDropinExpressTotal(price);
+      refreshWinterPepAmounts();
     }
 
-    // Cohort dates are short strings like "Oct 7" with the year implied (2026) —
+    // ---- Discount codes (same behaviour as the register.html calendar) ----
+    // kind: 'program' (validated against the selected cohort's packageId) or 'dropin'
+    // (validated against the selected session). prefix is the DOM id prefix.
+    function winterPepCouponKey(kind) {
+      return kind === 'program'
+        ? (winterPepSelectedCohort ? winterPepSelectedCohort.packageId : '')
+        : document.getElementById('fpep-dropin-session').value;
+    }
+    function setWinterPepCouponMsg(prefix, text, ok) {
+      const el = document.getElementById(`${prefix}-coupon-msg`);
+      el.textContent   = text;
+      el.style.color   = ok ? '#4caf7d' : '#e05a5a';
+      el.style.display = text ? 'block' : 'none';
+    }
+    function clearWinterPepCoupon(kind, prefix) {
+      winterPepCoupons[kind] = null;
+      document.getElementById(`${prefix}-coupon-input`).value = '';
+      setWinterPepCouponMsg(prefix, '', true);
+      refreshWinterPepAmounts();
+    }
+    function setupWinterPepCoupon(kind, prefix) {
+      const input = document.getElementById(`${prefix}-coupon-input`);
+      const btn   = document.getElementById(`${prefix}-coupon-apply-btn`);
+
+      async function apply() {
+        if (btn.disabled) return; // check already running
+        const code = input.value.trim();
+        const key  = winterPepCouponKey(kind);
+        winterPepCoupons[kind] = null;
+        if (!code) { setWinterPepCouponMsg(prefix, '', true); refreshWinterPepAmounts(); return; }
+        if (!key)  { setWinterPepCouponMsg(prefix, kind === 'program' ? 'Select a day first.' : 'Select a session first.', false); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Checking ...';
+        try {
+          const resp = await fetch('/api/validate-coupon', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify(kind === 'program' ? { code, packageId: key } : { code, sessionId: key }),
+          });
+          const data = await resp.json();
+          // Selection changed while checking: this result is stale, so discard it.
+          if (winterPepCouponKey(kind) !== key) return;
+          if (resp.ok && data.valid) {
+            winterPepCoupons[kind] = { code: data.code, key, discountDollars: data.discountCents / 100 };
+            setWinterPepCouponMsg(prefix, `Code applied: $${(data.discountCents / 100).toFixed(2)} off.`, true);
+          } else {
+            setWinterPepCouponMsg(prefix, data.error || 'This code is not valid.', false);
+          }
+        } catch {
+          if (winterPepCouponKey(kind) !== key) return;
+          setWinterPepCouponMsg(prefix, 'Could not check the code. Please try again.', false);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Apply';
+          refreshWinterPepAmounts();
+        }
+      }
+
+      btn.addEventListener('click', apply);
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+      // Editing the code invalidates any previously applied discount until re-applied.
+      input.addEventListener('input', () => {
+        if (winterPepCoupons[kind]) {
+          winterPepCoupons[kind] = null;
+          setWinterPepCouponMsg(prefix, '', true);
+          refreshWinterPepAmounts();
+        }
+      });
+    }
+    setupWinterPepCoupon('program', 'fpep');
+    setupWinterPepCoupon('dropin', 'fpep-dropin');
+
+    // Cohort dates are short strings like "Jan 6" with the year implied (2027) —
     // appending it gives a string the Date constructor parses natively.
-    function isFallPepDatePast(date) {
-      const sessionDate = new Date(`${date}, 2026`);
+    function isWinterPepDatePast(date) {
+      const sessionDate = new Date(`${date}, 2027`);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       return sessionDate < today;
     }
 
-    function populateFallPepDropinOptions() {
+    function populateWinterPepDropinOptions() {
       const select = document.getElementById('fpep-dropin-session');
       const prevValue = select.value;
       select.innerHTML = '<option value="">Select a date</option>';
 
-      FALL_PEP_COHORTS.forEach(cohort => {
+      WINTER_PEP_COHORTS.forEach(cohort => {
         const group = document.createElement('optgroup');
         group.label = cohort.dayPlural;
         cohort.sessionIds.forEach((sessionId, i) => {
           const date = cohort.dates[i];
           const opt = document.createElement('option');
-          const past = isFallPepDatePast(date);
-          const spots = fallPepSpotsData[sessionId];
-          const known = fallPepSpotsStatus === 'done' && spots !== undefined;
+          const past = isWinterPepDatePast(date);
+          const spots = winterPepSpotsData[sessionId];
+          const known = winterPepSpotsStatus === 'done' && spots !== undefined;
           const soldOut = known && spots <= 0;
           opt.value = sessionId;
-          opt.textContent = `${date}, 2026${
-            past ? ' (Past)' : known ? (soldOut ? ' (Sold Out)' : ` (${spots} spot${spots !== 1 ? 's' : ''} remaining)`) : ''
+          opt.textContent = `${date}, 2027${
+            past ? ' (Past)' : known ? (soldOut ? ' (Sold Out)' : ` (${spots} drop-in spot${spots !== 1 ? 's' : ''} remaining)`) : ''
           }`;
           if (past || soldOut) opt.disabled = true;
           group.appendChild(opt);
@@ -1198,73 +1405,101 @@
     function updateFpepDropinSessionSpotsDisplay() {
       const select = document.getElementById('fpep-dropin-session');
       const el      = document.getElementById('fpep-dropin-session-spots');
-      const spots   = fallPepSpotsData[select.value];
-      if (!select.value || fallPepSpotsStatus !== 'done' || spots === undefined) {
+      const spots   = winterPepSpotsData[select.value];
+      const advEl = document.getElementById('fpep-dropin-advanced');
+      const cohort = getWinterPepCohortForSession(select.value);
+      const showAdvanced = !!(cohort && cohort.advanced);
+      advEl.style.display = showAdvanced ? '' : 'none';
+      advEl.textContent   = showAdvanced ? WINTER_PEP_ADVANCED_NOTICE : '';
+      if (!select.value || winterPepSpotsStatus !== 'done' || spots === undefined) {
         el.textContent = '';
         return;
       }
-      el.textContent = spots <= 0 ? 'Sold out' : `${spots} spot${spots !== 1 ? 's' : ''} remaining`;
+      el.textContent = spots <= 0 ? 'Sold out' : `${spots} drop-in spot${spots !== 1 ? 's' : ''} remaining`;
     }
-    document.getElementById('fpep-dropin-session').addEventListener('change', updateFpepDropinSessionSpotsDisplay);
+    document.getElementById('fpep-dropin-session').addEventListener('change', () => {
+      updateFpepDropinSessionSpotsDisplay();
+      // A code may only apply to certain sessions, so start fresh for each selection.
+      clearWinterPepCoupon('dropin', 'fpep-dropin');
+    });
 
-    populateFallPepDropinOptions();
+    populateWinterPepDropinOptions();
 
-    // Builds the two day-choice cards on the day-select step. The package is sold out,
-    // so both cards are disabled and this step is a dead end — the landing-page CTA that
-    // opens this modal is disabled too. Drop-ins for the same sessions are unaffected.
+    // Builds the two day-choice cards on the day-select step, each showing that
+    // cohort's own full-program spot count.
     function renderFpepDayChoices() {
-      const closed = FALL_PEP_PROGRAM.programClosed;
       const grid = document.getElementById('fpep-daychoice-grid');
       grid.innerHTML = '';
-      FALL_PEP_COHORTS.forEach(cohort => {
+      WINTER_PEP_COHORTS.forEach(cohort => {
+        const spotsRemaining = winterPepProgramSpotsByPackage[cohort.packageId];
+        const known = typeof spotsRemaining === 'number';
+        const full  = known && spotsRemaining <= 0;
+        const label = !known
+          ? 'Checking availability…'
+          : full
+            ? 'Full Program Registration Is Full'
+            : `${spotsRemaining} Full Program Spot${spotsRemaining !== 1 ? 's' : ''} Remaining`;
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'fpep-daychoice-card';
-        btn.disabled = closed;
+        btn.disabled = full;
         btn.innerHTML = `
           <span class="fpep-daychoice-day">${cohort.dayPlural}</span>
+          ${cohort.advanced ? '<span class="fpep-daychoice-badge">Advanced / Competitive</span>' : ''}
           <span class="fpep-daychoice-time">${cohort.time}</span>
-          <span class="fpep-daychoice-dates">${cohort.dates[0]} &ndash; ${cohort.dates[cohort.dates.length - 1]}, 2026</span>
+          <span class="fpep-daychoice-dates">${cohort.dates[0]} &ndash; ${cohort.dates[cohort.dates.length - 1]}, 2027</span>
           <span class="fpep-daychoice-age">${cohort.ageGroup}</span>
-          <span class="fpep-daychoice-agenote">${cohort.ageNote}</span>
-          ${closed ? '<span class="fpep-daychoice-spots fpep-daychoice-spots--full">Sold Out</span>' : ''}
+          ${cohort.ageNote ? `<span class="fpep-daychoice-agenote">${cohort.ageNote}</span>` : ''}
+          <span class="fpep-daychoice-spots${full ? ' fpep-daychoice-spots--full' : ''}">${label}</span>
         `;
         btn.addEventListener('click', () => selectFpepCohort(cohort));
         grid.appendChild(btn);
       });
     }
 
-    // Updates the in-form availability line + submit button for the selected cohort.
-    // While the package is closed this is purely a safety net: it keeps the form from
-    // being submittable if the modal is ever reached, and /api/fall-pep-register refuses
-    // the request anyway.
+    // Updates the in-form spots line + submit button for the currently selected cohort.
     function updateFpepProgramSpotsDisplay() {
-      if (!fallPepSelectedCohort) return;
+      if (!winterPepSelectedCohort) return;
       const modalEl   = document.getElementById('fpep-program-spots');
       const submitBtn = document.getElementById('fpep-submit');
+      const spotsRemaining = winterPepProgramSpotsByPackage[winterPepSelectedCohort.packageId];
 
-      if (!FALL_PEP_PROGRAM.programClosed) {
-        modalEl.textContent = '';
-        modalEl.classList.remove('fpep-program-spots--full');
+      if (typeof spotsRemaining !== 'number') {
+        modalEl.textContent = 'Checking availability…';
         return;
       }
 
-      modalEl.textContent = 'Sold Out';
-      modalEl.classList.add('fpep-program-spots--full');
-      submitBtn.disabled    = true;
-      submitBtn.textContent = 'Full Program Registration Closed';
+      winterPepProgramFull = spotsRemaining <= 0;
+      const label = winterPepProgramFull
+        ? 'Full Program Registration Is Full'
+        : `${spotsRemaining} Full Program Spot${spotsRemaining !== 1 ? 's' : ''} Remaining`;
+
+      modalEl.textContent = label;
+      modalEl.classList.toggle('fpep-program-spots--full', winterPepProgramFull);
+
+      if (winterPepProgramFull) {
+        submitBtn.disabled    = true;
+        submitBtn.textContent = 'Full Program Registration Closed';
+      } else {
+        if (submitBtn.textContent === 'Full Program Registration Closed') submitBtn.textContent = 'Register for Winter Program';
+      }
     }
 
     // Switches the full-program modal from the day-select step into the registration
     // form, populated with the chosen cohort's schedule details.
     function selectFpepCohort(cohort) {
-      fallPepSelectedCohort = cohort;
+      winterPepSelectedCohort = cohort;
+      clearWinterPepCoupon('program', 'fpep');
 
       document.getElementById('fpep-title').textContent =
-        `Fall 2026 Power Edge Pro — ${FALL_PEP_PROGRAM.sessionsCount}-Session Program (${cohort.dayPlural})`;
+        `Winter 2027 Power Edge Pro — ${WINTER_PEP_PROGRAM.sessionsCount}-Session Program (${cohort.dayPlural})`;
       document.getElementById('fpep-pkg-meta').innerHTML =
-        `${cohort.dayPlural} &middot; ${cohort.time} &middot; ${cohort.dates[0]} &ndash; ${cohort.dates[cohort.dates.length - 1]} &middot; ${FALL_PEP_PROGRAM.sessionsCount} sessions &middot; ${cohort.ageGroup}<br>${FALL_PEP_PROGRAM.location}`;
-      document.getElementById('fpep-pkg-agenote').textContent = cohort.ageNote;
+        `${cohort.dayPlural} &middot; ${cohort.time} &middot; ${cohort.dates[0]} &ndash; ${cohort.dates[cohort.dates.length - 1]} &middot; ${WINTER_PEP_PROGRAM.sessionsCount} sessions &middot; ${cohort.ageGroup}<br>${WINTER_PEP_PROGRAM.location}`;
+      document.getElementById('fpep-pkg-agenote').textContent = cohort.ageNote || '';
+      const advEl = document.getElementById('fpep-pkg-advanced');
+      advEl.style.display = cohort.advanced ? '' : 'none';
+      advEl.textContent   = cohort.advanced ? WINTER_PEP_ADVANCED_NOTICE : '';
 
       const form = document.getElementById('fpep-form');
       form.reset();
@@ -1272,8 +1507,8 @@
       document.getElementById('fpep-success').style.display = 'none';
       document.getElementById('fpep-consent').checked = false;
       document.getElementById('fpep-submit').disabled = true;
-      document.getElementById('fpep-submit').textContent =
-        FALL_PEP_PROGRAM.programClosed ? 'Full Program Registration Closed' : 'Register for Fall Program';
+      document.getElementById('fpep-submit').textContent = 'Register for Winter Program';
+      winterPepProgramFull = false;
       const prevErr = document.getElementById('fpep-form-error');
       if (prevErr) prevErr.remove();
       form.querySelectorAll('.form-input, .form-select').forEach(el => { el.style.borderColor = ''; });
@@ -1285,8 +1520,8 @@
     }
 
     function showFpepDaySelect() {
-      fallPepSelectedCohort = null;
-      document.getElementById('fpep-title').textContent = `Fall 2026 Power Edge Pro — ${FALL_PEP_PROGRAM.sessionsCount}-Session Program`;
+      winterPepSelectedCohort = null;
+      document.getElementById('fpep-title').textContent = `Winter 2027 Power Edge Pro — ${WINTER_PEP_PROGRAM.sessionsCount}-Session Program`;
       document.getElementById('fpep-form-wrap').style.display = 'none';
       document.getElementById('fpep-day-select').style.display = '';
       renderFpepDayChoices();
@@ -1298,22 +1533,25 @@
         const sessions = await fetch('/api/schedule').then(r => r.json());
         let dropinPrice = null;
         sessions.forEach(s => {
-          if (isFallPepSession(s.sessionId)) {
-            fallPepSpotsData[s.sessionId] = s.spotsRemaining;
+          if (isWinterPepSession(s.sessionId)) {
+            winterPepSpotsData[s.sessionId] = s.spotsRemaining;
             if (dropinPrice === null && Number(s.Cost) > 0) dropinPrice = Number(s.Cost);
+            if (s.winterPepPackageId && typeof s.winterPepProgramSpotsRemaining === 'number') {
+              winterPepProgramSpotsByPackage[s.winterPepPackageId] = s.winterPepProgramSpotsRemaining;
+            }
           }
         });
-        fallPepSpotsStatus = 'done';
-        if (dropinPrice !== null) applyFallPepDropinPrice(dropinPrice);
+        winterPepSpotsStatus = 'done';
+        if (dropinPrice !== null) applyWinterPepDropinPrice(dropinPrice);
       } catch (_) {
-        fallPepSpotsStatus = 'error';
+        winterPepSpotsStatus = 'error';
       }
-      populateFallPepDropinOptions();
+      populateWinterPepDropinOptions();
       renderFpepDayChoices();
       updateFpepProgramSpotsDisplay();
     })();
 
-    // ---- Fall PEP: full-program modal ----
+    // ---- Winter PEP: full-program modal ----
     function openFpepModal() {
       const overlay = document.getElementById('fpep-modal-overlay');
       showFpepDaySelect();
@@ -1334,16 +1572,16 @@
       if (e.key === 'Escape' && document.getElementById('fpep-modal-overlay').classList.contains('open')) closeFpepModal();
     });
     document.getElementById('fpep-consent').addEventListener('change', function() {
-      document.getElementById('fpep-submit').disabled =
-        !this.checked || FALL_PEP_PROGRAM.programClosed;
+      document.getElementById('fpep-submit').disabled = !this.checked || winterPepProgramFull;
     });
 
-    // ---- Fall PEP: drop-in modal ----
+    // ---- Winter PEP: drop-in modal ----
     function openFpepDropinModal() {
       const overlay = document.getElementById('fpep-dropin-overlay');
       const form = document.getElementById('fpep-dropin-form');
-      populateFallPepDropinOptions();
+      populateWinterPepDropinOptions();
       form.reset();
+      clearWinterPepCoupon('dropin', 'fpep-dropin');
       updateFpepDropinSessionSpotsDisplay();
       form.style.display = '';
       document.getElementById('fpep-dropin-success').style.display = 'none';
@@ -1373,7 +1611,7 @@
       document.getElementById('fpep-dropin-submit').disabled = !this.checked;
     });
 
-    // ---- Fall PEP: Stripe setup ----
+    // ---- Winter PEP: Stripe setup ----
     (async () => {
       try {
         const { stripePublishableKey } = await fetch('/api/config').then(r => r.json());
@@ -1422,10 +1660,15 @@
           return paymentRequest;
         }
 
-        // ---- Full program (11 sessions, $599.99) ----
+        // ---- Full program (10 sessions, $630) ----
         const fpepElements = stripe.elements();
         const fpepCardEl   = setupCardElement(fpepElements, 'fpep-card-element', 'fpep-card-errors');
-        setupExpressCheckout(fpepElements, Math.round(addGst(FALL_PEP_PROGRAM.programRate) * 100), `Fall PEP ${FALL_PEP_PROGRAM.sessionsCount}-Session Program`, 'fpep-payment-request-btn', 'fpep-express-section');
+        const fpepPaymentRequest = setupExpressCheckout(fpepElements, Math.round(addGst(WINTER_PEP_PROGRAM.programRate) * 100), `Winter PEP ${WINTER_PEP_PROGRAM.sessionsCount}-Session Program`, 'fpep-payment-request-btn', 'fpep-express-section');
+        updateFpepProgramExpressTotal = base => {
+          fpepPaymentRequest.update({
+            total: { label: `Winter PEP ${WINTER_PEP_PROGRAM.sessionsCount}-Session Program`, amount: Math.round(addGst(base) * 100) },
+          });
+        };
 
         document.getElementById('fpep-form').addEventListener('submit', async function(e) {
           e.preventDefault();
@@ -1452,24 +1695,27 @@
             }
             errEl.textContent     = msg;
             submitBtn.disabled    = false;
-            submitBtn.textContent = 'Register for Fall Program';
+            submitBtn.textContent = 'Register for Winter Program';
           }
 
           const payload = {
-            packageId:    fallPepSelectedCohort.packageId,
+            packageId:    winterPepSelectedCohort.packageId,
             player_first: form.player_first.value.trim(),
             player_last:  form.player_last.value.trim(),
             level:        form.level.value,
+            association_team:  form.association_team.value.trim(),
+            competitive_level: form.competitive_level.value,
             birth_year:   form.birth_year.value.trim(),
             parent_name:  form.parent_name.value.trim(),
             phone:        form.phone.value.trim(),
             email:        form.email.value.trim(),
             mailList:     document.getElementById('fpep-mailing-list').checked ? 'true' : 'false',
+            couponCode:   winterPepCoupons.program ? winterPepCoupons.program.code : '',
           };
 
           let clientSecret;
           try {
-            const resp = await fetch('/api/fall-pep-register', {
+            const resp = await fetch('/api/winter-pep-register', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload),
@@ -1494,7 +1740,7 @@
 
           form.style.display = 'none';
           document.getElementById('fpep-success-summary').innerHTML =
-            `Program: <strong>Fall 2026 Power Edge Pro — ${FALL_PEP_PROGRAM.sessionsCount}-Session Program (${fallPepSelectedCohort.dayPlural})</strong><br>` +
+            `Program: <strong>Winter 2027 Power Edge Pro — ${WINTER_PEP_PROGRAM.sessionsCount}-Session Program (${winterPepSelectedCohort.dayPlural})</strong><br>` +
             `Player: <strong>${form.player_first.value.trim()} ${form.player_last.value.trim()}</strong>`;
           document.getElementById('fpep-success').style.display = 'block';
         });
@@ -1503,12 +1749,12 @@
         const fpepDropinElements = stripe.elements();
         const fpepDropinCardEl   = setupCardElement(fpepDropinElements, 'fpep-dropin-card-element', 'fpep-dropin-card-errors');
         const fpepDropinPaymentRequest = setupExpressCheckout(
-          fpepDropinElements, Math.round(addGst(fallPepDropinPrice) * 100),
-          'Fall PEP Drop-In Session', 'fpep-dropin-payment-request-btn', 'fpep-dropin-express-section',
+          fpepDropinElements, Math.round(addGst(winterPepDropinPrice) * 100),
+          'Winter PEP Drop-In Session', 'fpep-dropin-payment-request-btn', 'fpep-dropin-express-section',
         );
         updateFpepDropinExpressTotal = price => {
           fpepDropinPaymentRequest.update({
-            total: { label: 'Fall PEP Drop-In Session', amount: Math.round(addGst(price) * 100) },
+            total: { label: 'Winter PEP Drop-In Session', amount: Math.round(addGst(price) * 100) },
           });
         };
 
@@ -1545,11 +1791,14 @@
             player_first: form.player_first.value.trim(),
             player_last:  form.player_last.value.trim(),
             level:        form.level.value,
+            association_team:  form.association_team.value.trim(),
+            competitive_level: form.competitive_level.value,
             birth_year:   form.birth_year.value.trim(),
             parent_name:  form.parent_name.value.trim(),
             phone:        form.phone.value.trim(),
             email:        form.email.value.trim(),
             mailList:     document.getElementById('fpep-dropin-mailing-list').checked ? 'true' : 'false',
+            couponCode:   winterPepCoupons.dropin ? winterPepCoupons.dropin.code : '',
           };
 
           let clientSecret;
@@ -1580,12 +1829,12 @@
           form.style.display = 'none';
           const dateLabel = form.session.options[form.session.selectedIndex].textContent;
           document.getElementById('fpep-dropin-success-summary').innerHTML =
-            `Session: <strong>Fall 2026 PEP Drop-In — ${dateLabel}</strong><br>` +
+            `Session: <strong>Winter 2027 PEP Drop-In — ${dateLabel}</strong><br>` +
             `Player: <strong>${form.player_first.value.trim()} ${form.player_last.value.trim()}</strong>`;
           document.getElementById('fpep-dropin-success').style.display = 'block';
         });
       } catch (err) {
-        console.error('Fall PEP Stripe init failed:', err);
+        console.error('Winter PEP Stripe init failed:', err);
       }
     })();
   </script>

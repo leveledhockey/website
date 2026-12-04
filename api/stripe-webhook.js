@@ -2,12 +2,12 @@ const { google } = require('googleapis');
 const sgMail = require('@sendgrid/mail');
 const Stripe = require('stripe');
 const {
-  FALL_PEP_TIME,
-  FALL_PEP_DURATION_MIN,
-  FALL_PEP_LOCATION,
-  getFallPepCohortByPackageId,
-  fallPepSessionId,
-} = require('./fall-pep-config');
+  WINTER_PEP_TIME,
+  WINTER_PEP_DURATION_MIN,
+  WINTER_PEP_LOCATION,
+  getWinterPepCohortByPackageId,
+  winterPepSessionId,
+} = require('./winter-pep-config');
 
 const REGISTRATIONS_SPREADSHEET_ID = process.env.GOOGLE_REGISTRATIONS_SPREADSHEET_ID;
 const EMAIL_SPREADSHEET_ID          = process.env.GOOGLE_EMAIL_SPREADSHEET_ID;
@@ -76,11 +76,6 @@ function formatDate(mmddyy) {
   return `${DOW_NAMES[d.getDay()]}, ${MONTH_NAMES[mm - 1]} ${dd}, ${year}`;
 }
 
-// Fall 2026 Power Edge Pro — 11-session package. Two fixed-schedule cohorts (Wednesday
-// and Thursday, Oct 7/8 - Dec 16/17, 4:00-4:50 PM at Scotia Barn Burnaby) — see
-// fall-pep-config.js. Which cohort a purchase belongs to comes from its packageId,
-// stored in the PaymentIntent metadata by api/fall-pep-register.js.
-
 // Disable body parser — Stripe needs raw bytes for signature verification
 module.exports.config = { api: { bodyParser: false } };
 
@@ -119,15 +114,16 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ received: true });
   }
 
-  if (meta.type === 'fall_pep_program') {
-    return handleFallPepProgram(paymentIntent, meta, res);
+  if (meta.type === 'winter_pep_program') {
+    return handleWinterPepProgram(paymentIntent, meta, res);
   }
   return handleDropIn(paymentIntent, meta, res);
 };
 
 async function handleDropIn(paymentIntent, meta, res) {
   const { sessionId, sessionLabel, sessionEndTime, player_first, player_last, level, birthYear,
-          parent_name, phone, email, mailList, timestamp } = meta;
+          associationTeam, competitiveLevel,
+          parent_name, phone, email, mailList, timestamp, couponCode } = meta;
 
   if (!sessionId) {
     console.error('stripe-webhook drop-in: missing sessionId');
@@ -138,9 +134,9 @@ async function handleDropIn(paymentIntent, meta, res) {
     const auth = await getAuth().getClient();
     const sheets = google.sheets({ version: 'v4', auth });
 
-    await sheets.spreadsheets.values.append({
+    const appendRes = await sheets.spreadsheets.values.append({
       spreadsheetId:    REGISTRATIONS_SPREADSHEET_ID,
-      range:            `${SHEET_REGISTRATIONS}!A:J`,
+      range:            `${SHEET_REGISTRATIONS}!A:M`,
       valueInputOption: 'RAW',
       insertDataOption: 'INSERT_ROWS',
       requestBody: {
@@ -150,14 +146,19 @@ async function handleDropIn(paymentIntent, meta, res) {
           sessionLabel || '',
           player_first || '',
           player_last  || '',
-          level        || '',
+          level            || '',
+          competitiveLevel || '',
+          associationTeam  || '',
           parent_name  || '',
           phone        || '',
           email,
+          couponCode   || 'N/A',
           paymentIntent.id,
         ]],
       },
     });
+    console.log('stripe-webhook: registration appended', paymentIntent.id,
+                appendRes.data.updates && appendRes.data.updates.updatedRange);
 
     if (mailList === 'true') {
       try {
@@ -205,12 +206,17 @@ async function handleDropIn(paymentIntent, meta, res) {
   }
 }
 
-async function handleFallPepProgram(paymentIntent, meta, res) {
-  const { packageId, player_first, player_last, level, birthYear, parent_name, phone, email, mailList, timestamp } = meta;
+// Winter 2027 Power Edge Pro — 10-session package. Two fixed-schedule cohorts (Wednesday
+// and Thursday, Jan 6/7 - Mar 10/11, 4:00-4:50 PM at Scotia Barn Burnaby) — see
+// winter-pep-config.js. Which cohort a purchase belongs to comes from its packageId,
+// stored in the PaymentIntent metadata by api/winter-pep-register.js.
+async function handleWinterPepProgram(paymentIntent, meta, res) {
+  const { packageId, player_first, player_last, level, birthYear, associationTeam, competitiveLevel,
+          parent_name, phone, email, mailList, timestamp, couponCode } = meta;
 
-  const cohort = getFallPepCohortByPackageId(packageId);
+  const cohort = getWinterPepCohortByPackageId(packageId);
   if (!cohort) {
-    console.error('stripe-webhook fall-pep: unknown packageId', packageId);
+    console.error('stripe-webhook winter-pep: unknown packageId', packageId);
     return res.status(200).json({ received: true });
   }
 
@@ -218,28 +224,31 @@ async function handleFallPepProgram(paymentIntent, meta, res) {
     const auth = await getAuth().getClient();
     const sheets = google.sheets({ version: 'v4', auth });
 
-    // One row per session date, written into the shared Registrations sheet —
-    // matches how drop-in registrations are recorded, one row per session.
+    // One row per session date, written into the shared Registrations sheet in the same
+    // column layout as drop-in registrations, one row per session.
     const rows = cohort.dates.map(date => {
-      const sessionId    = fallPepSessionId(date);
-      const sessionLabel = `${cohort.label} - ${date} at ${FALL_PEP_TIME} (${FALL_PEP_LOCATION})`;
+      const sessionId    = winterPepSessionId(date);
+      const sessionLabel = `${cohort.label} - ${date} at ${WINTER_PEP_TIME} (${WINTER_PEP_LOCATION})`;
       return [
         timestamp || new Date().toISOString(),
         sessionId,
         sessionLabel,
         player_first || '',
         player_last  || '',
-        level        || '',
+        level            || '',
+        competitiveLevel || '',
+        associationTeam  || '',
         parent_name  || '',
         phone        || '',
         email,
+        couponCode || 'N/A',
         paymentIntent.id,
       ];
     });
 
     await sheets.spreadsheets.values.append({
       spreadsheetId:    REGISTRATIONS_SPREADSHEET_ID,
-      range:            `${SHEET_REGISTRATIONS}!A:J`,
+      range:            `${SHEET_REGISTRATIONS}!A:M`,
       valueInputOption: 'RAW',
       insertDataOption: 'INSERT_ROWS',
       requestBody:      { values: rows },
@@ -259,17 +268,17 @@ async function handleFallPepProgram(paymentIntent, meta, res) {
       const sessionsHtml = cohort.dates.map((date, i) => `
         <p>
           <strong>Session ${i + 1}:</strong> ${formatDate(date)}<br>
-          Time: ${formatTime(FALL_PEP_TIME)} - ${formatTime(addMinutes(FALL_PEP_TIME, FALL_PEP_DURATION_MIN))}<br>
-          Location: ${FALL_PEP_LOCATION}
+          Time: ${formatTime(WINTER_PEP_TIME)} - ${formatTime(addMinutes(WINTER_PEP_TIME, WINTER_PEP_DURATION_MIN))}<br>
+          Location: ${WINTER_PEP_LOCATION}
         </p>`).join('');
 
       sgMail.setApiKey(process.env.SENDGRID_API_KEY);
       await sgMail.send({
         from:    process.env.EMAIL_FROM,
         to:      email,
-        subject: `Fall PEP Program Registration Confirmed: ${playerFirst} ${playerLast}`,
+        subject: `Winter PEP Program Registration Confirmed: ${playerFirst} ${playerLast}`,
         html: `<p>Hi ${parentFirst},</p>
-               <p>${playerFirst} ${playerLast} is registered for the Fall 2026 Power Edge Pro 11-session program (${cohort.day}s). Your payment has been received.</p>
+               <p>${playerFirst} ${playerLast} is registered for the Winter 2027 Power Edge Pro 10-session program (${cohort.day}s). Your payment has been received.</p>
                <p><strong>${cohort.label}</strong></p>
                ${sessionsHtml}
                <p>Payment of $${(paymentIntent.amount / 100).toFixed(2)} CAD (includes GST) was received successfully.</p>
@@ -277,12 +286,12 @@ async function handleFallPepProgram(paymentIntent, meta, res) {
                <p>Leveled Hockey Development</p>`,
       });
     } catch (emailErr) {
-      console.error('stripe-webhook fall-pep email error:', emailErr);
+      console.error('stripe-webhook winter-pep email error:', emailErr);
     }
 
     return res.status(200).json({ received: true });
   } catch (err) {
-    console.error('stripe-webhook fall-pep error:', err);
+    console.error('stripe-webhook winter-pep error:', err);
     return res.status(200).json({ received: true });
   }
 }

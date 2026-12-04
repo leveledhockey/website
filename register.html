@@ -426,6 +426,17 @@
     .session-spots--full { color: #e05a5a; }
     .prog-full-label { color: #e05a5a; font-weight: 700; }
 
+    .session-advanced {
+      display: block;
+      margin-top: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-3);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .session-advanced a { color: var(--accent); text-decoration: underline; }
     .session-card-details {
       font-size: 0.8rem;
       color: var(--text-muted);
@@ -911,7 +922,7 @@
               <input class="form-input" type="text" id="player-last" name="player_last" placeholder="e.g. Smith" required>
             </div>
             <div class="form-group full">
-              <label class="form-label" for="level">Level of Play <span class="required">*</span></label>
+              <label class="form-label" for="level">Age Group <span class="required">*</span></label>
               <select class="form-select" id="level" name="level" required>
                 <option value="">Select level</option>
                 <option value="U9">U9</option>
@@ -920,6 +931,22 @@
                 <option value="U15">U15</option>
                 <option value="U18">U18</option>
               </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="competitive-level">Current Competitive Level <span class="required">*</span></label>
+              <select class="form-select" id="competitive-level" name="competitive_level" required>
+                <option value="">Select competitive level</option>
+                <option value="House/C">House/C</option>
+                <option value="B">B</option>
+                <option value="A">A</option>
+                <option value="AA">AA</option>
+                <option value="AAA">AAA</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="association-team">Current Team <span class="required">*</span></label>
+              <input class="form-input" type="text" id="association-team" name="association_team" placeholder="e.g. Burnaby Bulldogs" required>
             </div>
             <div class="form-group full">
               <label class="form-label" for="player-birth-year">Birth Year <span class="required">*</span></label>
@@ -980,11 +1007,24 @@
           </label>
         </div>
 
+        <!-- ---- Discount code ---- -->
+        <div class="modal-form-section">
+          <div class="form-group full">
+            <label class="form-label" for="coupon-input">Discount Code</label>
+            <div style="display:flex; gap:0.5rem;">
+              <input type="text" id="coupon-input" class="form-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter code (optional)">
+              <button type="button" class="btn btn-outline" id="coupon-apply-btn" style="white-space:nowrap;">Apply</button>
+            </div>
+            <div id="coupon-msg" style="font-size: 0.8rem; margin-top: 0.3rem; display: none;"></div>
+          </div>
+        </div>
+
         <p id="submit-amount-line" class="form-note" style="margin-top: 1rem;">
           You will be charged calculating&hellip; upon submitting this form.
         </p>
+        <p id="form-error-msg" role="alert" style="display:none; color:#e05a5a; font-size:0.8rem; margin-top:0.75rem;"></p>
         <div class="form-submit-row">
-          <button type="submit" class="btn btn-primary" id="submit-btn" disabled>Submit Registration</button>
+          <button type="submit" class="btn btn-primary" id="submit-btn">Submit Registration</button>
 
         </div>
       </form>
@@ -1062,6 +1102,7 @@
 
   <script src="waiver.js"></script>
   <script src="gst.js"></script>
+  <script src="winter-pep.js"></script>
   <script>
     // Transparent → solid nav on scroll
     const nav = document.getElementById('nav');
@@ -1414,11 +1455,19 @@
       const container = document.getElementById('modal-session-cards');
       container.innerHTML = daySessions.map(s => {
         const full = s.spotsRemaining <= 0;
+        const isWinterPep = isWinterPepSession(s.sessionId);
         const spotsLabel = full
           ? 'Full'
-          : `${s.spotsRemaining} spot${s.spotsRemaining !== 1 ? 's' : ''} left`;
+          : isWinterPep
+            ? `${s.spotsRemaining} drop-in spot${s.spotsRemaining !== 1 ? 's' : ''} remaining`
+            : `${s.spotsRemaining} spot${s.spotsRemaining !== 1 ? 's' : ''} left`;
         const price = Number(s.Cost) > 0 ? Number(s.Cost) : 55;
+        const advancedNote = getWinterPepCohortForSession(s.sessionId)?.advanced
+          ? '<span class="session-advanced">Advanced / competitive players only. Players who do not meet the recommended skill level should <a href="mailto:info@leveledhockey.com">contact us</a> before registering.</span>'
+          : '';
         const spotsSpan = `<span class="session-spots${full ? ' session-spots--full' : ''}">${spotsLabel}</span>`;
+        // Winter PEP's longer "N drop-in spots remaining" text crowds the top row next
+        // to the badge, so it gets its own row below the age group instead.
         return `
           <div class="session-card${full ? ' session-card--full' : ''}"
                data-session-id="${s.sessionId}"
@@ -1429,13 +1478,15 @@
                ${full ? '' : 'role="radio" tabindex="0"'}>
             <div class="session-card-top">
               <span class="program-badge">${s['Program']}${full ? ' <span class="prog-full-label">(FULL)</span>' : ''}</span>
-              ${spotsSpan}
+              ${isWinterPep ? '' : spotsSpan}
             </div>
             <div class="session-card-details">
               <span>${formatTimeRange(s['Time'], s.EndTime)}</span>
               <span>${s['Location']}</span>
               <span>${s['Age Group']}</span>
+              ${isWinterPep ? spotsSpan : ''}
             </div>
+            ${advancedNote}
           </div>
         `;
       }).join('');
@@ -1474,10 +1525,9 @@
       }
       document.getElementById('success-msg').style.display = 'none';
       document.querySelector('.modal-session-section').style.display = '';
-      const errEl = document.getElementById('form-error-msg');
-      if (errEl) errEl.remove();
+      setFormError('');
       const submitBtn = document.getElementById('submit-btn');
-      submitBtn.disabled = true; // stays disabled until consent is checked
+      submitBtn.disabled = false;
       submitBtn.textContent = 'Submit Registration';
       document.getElementById('consent-check').checked = false;
       form.querySelectorAll('.form-input, .form-select, .form-textarea').forEach(el => {
@@ -1493,13 +1543,26 @@
     // selectSessionCard() keep its preview total in sync with the selected price.
     let updateExpressCheckoutTotal = null;
 
-    function updateAmountLine(price) {
+    // Coupon state. The server recomputes the discount at payment time; this is preview only.
+    let currentPrice  = 55;
+    let appliedCoupon = null; // { code, sessionId, discountDollars }
+
+    function discountedPrice(price) {
+      return appliedCoupon ? Math.max(0, price - appliedCoupon.discountDollars) : price;
+    }
+
+    function updateAmountLine(fullPrice) {
+      const isWinterPep = isWinterPepSession(document.getElementById('modal-session-id').value);
+      currentPrice = fullPrice;
+      const price    = discountedPrice(fullPrice);
       const priceStr = price.toFixed(2);
       const gst      = gstPortion(price);
       const total    = addGst(price);
-      const totalStr = `$${priceStr} + $${gst.toFixed(2)} GST = $${total.toFixed(2)} CAD`;
-      document.getElementById('amount-line').innerHTML =
-        `Amount: <strong style="color: var(--text);">${totalStr}</strong> processed securely by Stripe.`;
+      const discNote = appliedCoupon ? ` (after $${appliedCoupon.discountDollars.toFixed(2)} discount)` : '';
+      const totalStr = `$${priceStr}${discNote} + $${gst.toFixed(2)} GST = $${total.toFixed(2)} CAD`;
+      document.getElementById('amount-line').innerHTML = isWinterPep
+        ? `Amount: <strong style="color: var(--text);">${totalStr}</strong>. Winter PEP sessions are $${fullPrice.toFixed(2)}/session + GST - processed securely by Stripe.`
+        : `Amount: <strong style="color: var(--text);">${totalStr}</strong> processed securely by Stripe.`;
       document.getElementById('submit-amount-line').innerHTML =
         `You will be charged <strong style="color: var(--text);">$${total.toFixed(2)} CAD</strong> (includes GST) upon submitting this form.`;
     }
@@ -1510,19 +1573,85 @@
       const sessionId = card.dataset.sessionId;
       document.getElementById('modal-session-id').value = sessionId;
       const price = Number(card.dataset.price) > 0 ? Number(card.dataset.price) : 55;
+      // A code may only apply to certain sessions, so start fresh for each selection:
+      // clear the code, any applied discount, and any success/error message.
+      appliedCoupon = null;
+      document.getElementById('coupon-input').value = '';
+      setCouponMsg('', true);
       updateAmountLine(price);
       if (updateExpressCheckoutTotal) updateExpressCheckoutTotal(price);
+    }
+
+    function setCouponMsg(text, ok) {
+      const el = document.getElementById('coupon-msg');
+      el.textContent   = text;
+      el.style.color   = ok ? '#4caf7d' : '#e05a5a';
+      el.style.display = text ? 'block' : 'none';
+    }
+
+    async function applyCoupon() {
+      if (document.getElementById('coupon-apply-btn').disabled) return; // check already running
+      const input     = document.getElementById('coupon-input');
+      const code      = input.value.trim();
+      const sessionId = document.getElementById('modal-session-id').value;
+      appliedCoupon = null;
+      if (!code) { setCouponMsg('', true); updateAmountLine(currentPrice); if (updateExpressCheckoutTotal) updateExpressCheckoutTotal(currentPrice); return; }
+      if (!sessionId) { setCouponMsg('Select a session first.', false); return; }
+
+      const btn = document.getElementById('coupon-apply-btn');
+      btn.disabled = true;
+      btn.textContent = 'Checking ...';
+      try {
+        const resp = await fetch('/api/validate-coupon', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ code, sessionId }),
+        });
+        const data = await resp.json();
+        // Session changed while checking: this result is stale, so discard it.
+        if (document.getElementById('modal-session-id').value !== sessionId) return;
+        if (resp.ok && data.valid) {
+          appliedCoupon = { code: data.code, sessionId, discountDollars: data.discountCents / 100 };
+          setCouponMsg(`Code applied: $${(data.discountCents / 100).toFixed(2)} off.`, true);
+        } else {
+          setCouponMsg(data.error || 'This code is not valid.', false);
+        }
+      } catch {
+        if (document.getElementById('modal-session-id').value !== sessionId) return;
+        setCouponMsg('Could not check the code. Please try again.', false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Apply';
+        updateAmountLine(currentPrice);
+        if (updateExpressCheckoutTotal) updateExpressCheckoutTotal(currentPrice);
+      }
+    }
+
+    document.getElementById('coupon-apply-btn').addEventListener('click', applyCoupon);
+    document.getElementById('coupon-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); }
+    });
+    // Editing the code invalidates any previously applied discount until re-applied.
+    document.getElementById('coupon-input').addEventListener('input', () => {
+      if (appliedCoupon) {
+        appliedCoupon = null;
+        setCouponMsg('', true);
+        updateAmountLine(currentPrice);
+        if (updateExpressCheckoutTotal) updateExpressCheckoutTotal(currentPrice);
+      }
+    });
+
+    // Small error line shown directly above the Submit button. Pass '' to clear.
+    function setFormError(msg) {
+      const el = document.getElementById('form-error-msg');
+      el.textContent   = msg;
+      el.style.display = msg ? 'block' : 'none';
     }
 
     function closeModal() {
       document.getElementById('modal-overlay').classList.remove('open');
       document.body.style.overflow = '';
     }
-
-    // ---- Consent checkbox enables submit ----
-    document.getElementById('consent-check').addEventListener('change', function() {
-      document.getElementById('submit-btn').disabled = !this.checked;
-    });
 
     document.getElementById('modal-overlay').addEventListener('click', e => {
       if (e.target === document.getElementById('modal-overlay')) closeModal();
@@ -1652,11 +1781,12 @@
     });
 
     // Keep the express-checkout preview total in sync with the selected session's price.
-    updateExpressCheckoutTotal = (price) => {
+    updateExpressCheckoutTotal = price => {
+      const isWinterPep = isWinterPepSession(document.getElementById('modal-session-id').value);
       paymentRequest.update({
         total: {
-          label:  'Leveled Hockey Session',
-          amount: Math.round(addGst(price) * 100),
+          label:  isWinterPep ? 'Winter PEP Drop-In Session' : 'Leveled Hockey Session',
+          amount: Math.round(addGst(discountedPrice(price)) * 100),
         },
       });
     };
@@ -1690,11 +1820,14 @@
         player_first: form.player_first.value.trim(),
         player_last:  form.player_last.value.trim(),
         level:        form.level.value,
+        association_team:  form.association_team.value.trim(),
+        competitive_level: form.competitive_level.value,
         birth_year:   form.birth_year.value.trim(),
         parent_name:  form.parent_name.value.trim(),
         phone:        form.phone.value.trim(),
         email:        form.email.value.trim(),
         mailList:     document.getElementById('mailing-list-check').checked ? 'true' : 'false',
+        couponCode:   appliedCoupon ? appliedCoupon.code : '',
       };
 
       let clientSecret;
@@ -1731,6 +1864,7 @@
     document.getElementById('reg-form').addEventListener('submit', async function(e) {
       e.preventDefault();
       const form = e.target;
+      setFormError('');
 
       // Ensure a session is selected
       const sessionId = document.getElementById('modal-session-id').value;
@@ -1739,36 +1873,42 @@
         cards.style.outline      = '2px solid #e05a5a';
         cards.style.borderRadius = '8px';
         setTimeout(() => { cards.style.outline = ''; }, 2000);
+        setFormError('Please select a session at the top of the form.');
         return;
       }
 
-      // Consent must be checked
-      if (!document.getElementById('consent-check').checked) return;
-
       // Required field validation
-      let valid = true;
+      const missing = [];
       form.querySelectorAll('[required]').forEach(field => {
         field.style.borderColor = '';
         if (!field.value.trim()) {
           field.style.borderColor = '#e05a5a';
-          valid = false;
+          const label = form.querySelector(`label[for="${field.id}"]`);
+          missing.push(label ? label.childNodes[0].textContent.trim() : (field.name || 'a required field'));
         }
       });
-      if (!valid) return;
+      if (missing.length) {
+        setFormError(`Please fill in: ${missing.join(', ')}.`);
+        return;
+      }
+
+      if (!String(form.email.value).includes('@')) {
+        setFormError('Please enter a valid email address.');
+        return;
+      }
+
+      // Consent must be checked
+      if (!document.getElementById('consent-check').checked) {
+        setFormError('Please agree to the waiver and consent terms before submitting.');
+        return;
+      }
 
       const submitBtn = document.getElementById('submit-btn');
       submitBtn.disabled    = true;
       submitBtn.textContent = 'Processing\u2026';
 
       function showFormError(msg) {
-        let errEl = document.getElementById('form-error-msg');
-        if (!errEl) {
-          errEl = document.createElement('p');
-          errEl.id = 'form-error-msg';
-          errEl.style.cssText = 'color:#e05a5a;margin-top:0.75rem;font-size:0.9rem;';
-          form.querySelector('.form-submit-row').prepend(errEl);
-        }
-        errEl.textContent     = msg;
+        setFormError(msg);
         submitBtn.disabled    = false;
         submitBtn.textContent = 'Submit Registration';
       }
@@ -1778,11 +1918,14 @@
         player_first: form.player_first.value.trim(),
         player_last:  form.player_last.value.trim(),
         level:        form.level.value,
+        association_team:  form.association_team.value.trim(),
+        competitive_level: form.competitive_level.value,
         birth_year:   form.birth_year.value.trim(),
         parent_name:  form.parent_name.value.trim(),
         phone:        form.phone.value.trim(),
         email:        form.email.value.trim(),
         mailList:     document.getElementById('mailing-list-check').checked ? 'true' : 'false',
+        couponCode:   appliedCoupon ? appliedCoupon.code : '',
       };
 
       // Step 1: Create the registration and get a PaymentIntent client secret.

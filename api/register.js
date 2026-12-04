@@ -1,6 +1,12 @@
 const { google } = require('googleapis');
 const Stripe = require('stripe');
 const { gstPortionCents } = require('./gst');
+const { findCoupon, applyDiscountCents } = require('./coupons');
+const {
+  WINTER_PEP_DROPIN_CAP,
+  WINTER_PEP_SESSION_IDS,
+  isWinterPepProgramLabel,
+} = require('./winter-pep-config');
 
 const SPREADSHEET_ID               = process.env.GOOGLE_SPREADSHEET_ID;
 const REGISTRATIONS_SPREADSHEET_ID = process.env.GOOGLE_REGISTRATIONS_SPREADSHEET_ID;
@@ -14,11 +20,14 @@ function getSessionCost(obj) {
   return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_DROPIN_COST;
 }
 
-// Every session enforces the same capacity rule: "Max Participants" from the Schedule
-// sheet, counted against every registration row for that session ID. The Fall 2026
-// Power Edge Pro sessions used to reserve 16 of their 20 seats for the 11-session
-// program and cap drop-ins at 4; the program is now closed, so those sessions take
-// drop-ins up to their full capacity. See api/fall-pep-config.js.
+// Winter 2027 Power Edge Pro sessions (Wednesday and Thursday cohorts, see
+// winter-pep-config.js) run a hard capacity partition: only 4 of each session's 18 seats
+// are ever sold as drop-in — the other 14 are reserved for the 10-session program and
+// never spill over, even if the program under-sells. A program registration is told apart
+// from a drop-in registration by the sessionLabel text already written to column C of the
+// Registrations sheet. When full-program registration closes, bump WINTER_PEP_DROPIN_CAP
+// up (e.g. to 18) to open the unsold program seats to drop-in. Every other session simply
+// enforces "Max Participants" from the Schedule sheet.
 
 function getAuth() {
   let raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
@@ -38,11 +47,11 @@ module.exports = async function handler(req, res) {
 
   const {
     sessionId, player_first, player_last, level, birth_year,
-    parent_name, phone, email, mailList,
+    association_team, competitive_level, parent_name, phone, email, mailList, couponCode,
   } = req.body || {};
 
   // Server-side validation
-  const requiredFields = { sessionId, player_first, player_last, birth_year, parent_name, phone, email };
+  const requiredFields = { sessionId, player_first, player_last, birth_year, association_team, competitive_level, parent_name, phone, email };
   if (Object.values(requiredFields).some(v => !v || !String(v).trim())) {
     return res.status(400).json({ error: 'Missing required fields.' });
   }
@@ -87,14 +96,20 @@ module.exports = async function handler(req, res) {
     const maxParticipants  = parseInt(sessionObj['Max Participants'], 10);
     const trimmedSessionId = String(sessionId).trim();
 
-    // Count live registrations for this session to enforce capacity. Every row against
-    // this session ID occupies a seat, including the rows written by the (now closed)
-    // Fall PEP full-program purchases.
+    const isWinterPepDropin = WINTER_PEP_SESSION_IDS.has(trimmedSessionId);
+
+    // Count live registrations for this session to enforce capacity. Winter PEP sessions
+    // run a hard partition, so only drop-in-labeled rows count against the drop-in cap —
+    // program registrations are tracked separately and never eat into this pool.
     const regCount = regRows
       .slice(1)
-      .filter(row => row[0] === trimmedSessionId).length;
+      .filter(row => {
+        if (row[0] !== trimmedSessionId) return false;
+        return isWinterPepDropin ? !isWinterPepProgramLabel(row[1]) : true;
+      }).length;
 
-    if (regCount >= maxParticipants) {
+    const capacity = isWinterPepDropin ? WINTER_PEP_DROPIN_CAP : maxParticipants;
+    if (regCount >= capacity) {
       return res.status(409).json({ error: 'Sorry, this session is now full.' });
     }
 
@@ -102,9 +117,23 @@ module.exports = async function handler(req, res) {
     // Format: "Program - MM-DD-YY at H:MM (Location)"
     const sessionLabel = `${sessionObj['Program']} - ${sessionObj['Date (MM-DD-YY)']} at ${sessionObj['Time (24H clock)']} (${sessionObj['Location']})`;
 
-    const baseAmount = Math.round(getSessionCost(sessionObj) * 100);
-    const gstAmount   = gstPortionCents(baseAmount);
-    const amount      = baseAmount + gstAmount;
+    const fullBaseAmount = Math.round(getSessionCost(sessionObj) * 100);
+
+    // Discount is always recomputed here from the sheet; the client's preview is ignored.
+    let appliedCode   = '';
+    let discountCents = 0;
+    if (couponCode && String(couponCode).trim()) {
+      const coupon = await findCoupon(sheets, couponCode, trimmedSessionId);
+      if (!coupon) {
+        return res.status(400).json({ error: 'Invalid discount code.' });
+      }
+      appliedCode   = coupon.code;
+      discountCents = applyDiscountCents(fullBaseAmount, coupon);
+    }
+
+    const baseAmount = fullBaseAmount - discountCents; // discount applies before GST
+    const gstAmount  = gstPortionCents(baseAmount);
+    const amount     = baseAmount + gstAmount;
 
     // Store all registration data in PaymentIntent metadata so the webhook can
     // write the spreadsheet row only after payment actually succeeds.
@@ -121,6 +150,8 @@ module.exports = async function handler(req, res) {
         player_last:  String(player_last).trim(),
         level:        String(level || '').trim(),
         birthYear:    String(birth_year).trim(),
+        associationTeam:  String(association_team).trim().slice(0, 500),
+        competitiveLevel: String(competitive_level).trim().slice(0, 500),
         parent_name:  String(parent_name).trim(),
         phone:        String(phone).trim(),
         email:        String(email).trim(),
@@ -128,6 +159,8 @@ module.exports = async function handler(req, res) {
         timestamp:    new Date().toISOString(),
         baseAmountCents: String(baseAmount),
         gstAmountCents:  String(gstAmount),
+        couponCode:      appliedCode,
+        discountCents:   String(discountCents),
       },
     });
 

@@ -101,7 +101,14 @@ h1, h2, h3, h4, h5 {
   color: var(--text);
   border: 2px solid rgba(255,255,255,0.3);
 }
-.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.btn-outline:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+  box-shadow: none;
+  opacity: 0.6;
+}
 
 .btn-accent-outline {
   background: transparent;
